@@ -12,6 +12,7 @@ use SCSEO\Frontend\HeadOutput;
 use SCSEO\Frontend\RedirectHandler;
 use SCSEO\Frontend\SchemaOutput;
 use SCSEO\Frontend\SitemapFilters;
+use SCSEO\Frontend\TaxonomyArchives;
 use SCSEO\MetaBoxes\SeoMetaBox;
 use SCSEO\MetaBoxes\SeoMetaFields;
 use SCSEO\MetaBoxes\SeoSidebarPanel;
@@ -61,6 +62,7 @@ final class Plugin
             new SitemapFilters($this->settings),
             new RedirectHandler(),
             new AttachmentRedirect($this->settings),
+            new TaxonomyArchives($this->settings),
             new FeedsDisabled($this->settings),
         ];
 

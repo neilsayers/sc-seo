@@ -47,6 +47,7 @@ final class Settings
         'disable_feeds' => false,
         'noindex_thin_archives' => false,
         'redirect_attachment_pages' => false,
+        'taxonomy_archives_hidden' => [],
         'default_social_image' => 0,
         'title_templates' => [],
         'ga_measurement_id' => '',

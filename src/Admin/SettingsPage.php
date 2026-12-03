@@ -211,6 +211,10 @@ final class SettingsPage implements Hookable
             'disable_feeds' => ! empty($data['disable_feeds']),
             'noindex_thin_archives' => ! empty($data['noindex_thin_archives']),
             'redirect_attachment_pages' => ! empty($data['redirect_attachment_pages']),
+            'taxonomy_archives_hidden' => \array_values(\array_intersect(
+                \array_map('sanitize_key', (array) ($data['hide_taxonomies'] ?? [])),
+                \array_keys(\get_taxonomies(['public' => true])),
+            )),
             'default_social_image' => (int) ($data['default_social_image'] ?? 0),
             'title_templates' => $templates,
             'ga_measurement_id' => \preg_match('/^G-[A-Z0-9]+$/', $gaId) ? $gaId : '',
@@ -392,6 +396,43 @@ final class SettingsPage implements Hookable
                         <label><input type="checkbox" name="scseo_settings[redirect_attachment_pages]" value="1" <?php \checked($s->get('redirect_attachment_pages')); ?>> Redirect attachment pages</label>
                     </p>
                     <p class="description">WordPress gives every uploaded image its own standalone page containing nothing but that image and its title. Nothing on this site links to them on purpose, but search engines find and crawl them anyway — a common source of thin-content warnings. Turning this on sends a visit to one straight to the post or page it belongs to (or the homepage, if it isn't attached to anything) and drops attachments from the XML sitemap.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Taxonomy archives</th>
+                <td>
+                    <?php $taxHidden = (array) $s->get('taxonomy_archives_hidden', []); ?>
+                    <table class="widefat striped" style="max-width:640px">
+                        <thead><tr><th>Taxonomy</th><th>Used by</th><th>Terms</th><th>Hide archive pages</th></tr></thead>
+                        <tbody>
+                        <?php foreach (\get_taxonomies(['public' => true], 'objects') as $taxonomy) : ?>
+                            <?php
+                            if ($taxonomy->name === 'post_format') {
+                                continue;
+                            }
+                            $usedBy = \array_filter(\array_map(static function ($type) {
+                                $object = \get_post_type_object($type);
+                                return $object ? $object->labels->name : '';
+                            }, (array) $taxonomy->object_type));
+                            $forced = \in_array($taxonomy->name, \SCSEO\Frontend\TaxonomyArchives::privateOnly(), true);
+                            $count = \wp_count_terms(['taxonomy' => $taxonomy->name, 'hide_empty' => false]);
+                            ?>
+                            <tr>
+                                <td><?php echo \esc_html($taxonomy->labels->singular_name); ?></td>
+                                <td><?php echo \esc_html(\implode(', ', $usedBy)); ?></td>
+                                <td><?php echo \esc_html(\is_wp_error($count) ? '—' : (string) $count); ?></td>
+                                <td>
+                                    <?php if ($forced) : ?>
+                                        <input type="checkbox" checked disabled> <span class="description">Always hidden: only used by private content</span>
+                                    <?php else : ?>
+                                        <input type="checkbox" name="scseo_settings[hide_taxonomies][]" value="<?php echo \esc_attr($taxonomy->name); ?>" <?php \checked(\in_array($taxonomy->name, $taxHidden, true)); ?>>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <p class="description">WordPress builds a page for every category, tag and custom taxonomy term, and lists them in the XML sitemap. If nothing useful sits behind them (an unused Category, or a taxonomy on private records) Search Console reports them as empty pages. Tick a taxonomy to make its archive pages return "not found" and drop it from the sitemap. Taxonomies that belong only to private content are always hidden. Nothing already saved is deleted, and the taxonomy still works in the editor and in code.</p>
                 </td>
             </tr>
             <tr>
