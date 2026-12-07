@@ -96,6 +96,7 @@ final class SchemaOutput implements Hookable
             (string) $this->settings->get('instagram_url'),
             (string) $this->settings->get('linkedin_url'),
             (string) $this->settings->get('youtube_url'),
+            (string) $this->settings->get('tiktok_url'),
             $this->twitterProfileUrl(),
         ]);
 

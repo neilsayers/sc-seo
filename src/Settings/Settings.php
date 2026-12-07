@@ -62,6 +62,7 @@ final class Settings
         'instagram_url' => '',
         'linkedin_url' => '',
         'youtube_url' => '',
+        'tiktok_url' => '',
         'facebook_app_id' => '',
         'business_type' => 'Organization',
         'business_name' => '',

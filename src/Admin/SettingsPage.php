@@ -251,6 +251,7 @@ final class SettingsPage implements Hookable
             'instagram_url' => \esc_url_raw((string) ($data['instagram_url'] ?? '')),
             'linkedin_url' => \esc_url_raw((string) ($data['linkedin_url'] ?? '')),
             'youtube_url' => \esc_url_raw((string) ($data['youtube_url'] ?? '')),
+            'tiktok_url' => \esc_url_raw((string) ($data['tiktok_url'] ?? '')),
             'facebook_app_id' => \sanitize_text_field((string) ($data['facebook_app_id'] ?? '')),
         ];
     }
@@ -532,6 +533,10 @@ final class SettingsPage implements Hookable
             <tr>
                 <th scope="row"><label for="scseo_youtube_url">YouTube URL</label></th>
                 <td><input type="url" id="scseo_youtube_url" name="scseo_settings[youtube_url]" value="<?php echo \esc_attr((string) $s->get('youtube_url')); ?>" class="large-text"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="scseo_tiktok_url">TikTok URL</label></th>
+                <td><input type="url" id="scseo_tiktok_url" name="scseo_settings[tiktok_url]" value="<?php echo \esc_attr((string) $s->get('tiktok_url')); ?>" class="large-text"></td>
             </tr>
             <tr>
                 <th scope="row"><label for="scseo_facebook_app_id">Facebook App ID</label></th>
